@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Admin Panel - MTC Classes</title>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #1e3c72, #2a5298);
+      margin: 0;
+      padding: 0;
+      color: white;
+      text-align: center;
+    }
+
+    .container {
+      margin-top: 50px;
+    }
+
+    input {
+      padding: 10px;
+      margin: 8px;
+      width: 250px;
+      border-radius: 5px;
+      border: none;
+    }
+
+    button {
+      padding: 10px 20px;
+      margin: 10px;
+      border-radius: 5px;
+      border: none;
+      background: #ff9800;
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #e68900;
+    }
+
+    .card {
+      background: white;
+      color: black;
+      padding: 15px;
+      margin: 15px auto;
+      width: 300px;
+      border-radius: 8px;
+    }
+
+  </style>
+</head>
+<body>
+
+<div class="container">
+
+  <h1>Admin Login</h1>
+
+  <input type="password" id="adminPass" placeholder="Enter Admin Password">
+  <br>
+  <button onclick="adminLogin()">Login</button>
+
+  <div id="adminPanel" style="display:none;">
+
+    <h2>Add Student</h2>
+
+    <input type="text" id="sid" placeholder="Student ID"><br>
+    <input type="text" id="name" placeholder="Name"><br>
+    <input type="text" id="class" placeholder="Class"><br>
+    <input type="text" id="subject" placeholder="Subject"><br>
+    <input type="number" id="total" placeholder="Total Fees"><br>
+    <input type="number" id="paid" placeholder="Paid Fees"><br>
+    <input type="number" id="attendance" placeholder="Attendance %"><br>
+    <input type="password" id="spass" placeholder="Student Password"><br>
+
+    <button onclick="addStudent()">Add Student</button>
+
+    <hr style="margin:30px 0;">
+
+    <h2>All Students</h2>
+    <button onclick="loadStudents()">Load Students</button>
+
+    <div id="studentList"></div>
+
+  </div>
+
+</div>
+
+
+<script>
+
+  // 🔴 YAHAN APNA SUPABASE URL & KEY DALO
+  const supabaseUrl = "YOUR_SUPABASE_URL";
+  const supabaseKey = "YOUR_SUPABASE_ANON_KEY";
+
+  const supabase = window.supabase.createClient(supabaseUrl, supabaseKey);
+
+
+  // ADMIN LOGIN
+  function adminLogin() {
+    const pass = document.getElementById("adminPass").value;
+
+    if (pass === "admin123") {
+      document.getElementById("adminPanel").style.display = "block";
+    } else {
+      alert("Wrong Password");
+    }
+  }
+
+
+  // ADD STUDENT
+  async function addStudent() {
+
+    const sid = document.getElementById("sid").value;
+    const name = document.getElementById("name").value;
+    const classValue = document.getElementById("class").value;
+    const subjectValue = document.getElementById("subject").value;
+    const totalValue = document.getElementById("total").value;
+    const paidValue = document.getElementById("paid").value;
+    const attendanceValue = document.getElementById("attendance").value;
+    const passValue = document.getElementById("spass").value;
+
+    const { error } = await supabase
+      .from("students")
+      .insert([
+        {
+          student_id: sid,
+          name: name,
+          class: classValue,
+          subject: subjectValue,
+          total_fees: totalValue,
+          paid_fees: paidValue,
+          attendance: attendanceValue,
+          password: passValue
+        }
+      ]);
+
+    if (error) {
+      alert("Error: " + error.message);
+    } else {
+      alert("Student Added Successfully!");
+    }
+  }
+
+
+  // LOAD STUDENTS
+  async function loadStudents() {
+
+    const { data, error } = await supabase
+      .from("students")
+      .select("*");
+
+    if (error) {
+      alert("Error loading students");
+      return;
+    }
+
+    let html = "";
+
+    data.forEach(student => {
+      html += `
+        <div class="card">
+          <b>${student.name}</b><br>
+          ID: ${student.student_id}<br>
+          Class: ${student.class}<br>
+          Subject: ${student.subject}<br>
+          Fees: ${student.paid_fees} / ${student.total_fees}<br>
+          Attendance: ${student.attendance}%
+        </div>
+      `;
+    });
+
+    document.getElementById("studentList").innerHTML = html;
+  }
+
+</script>
+
+</body>
+</html>
